@@ -1,0 +1,60 @@
+
+import java.util.*;
+
+public class Player { // Declaring the variables for the player
+    private static int playerCount = 0;
+    private int secret;
+    private int strength;
+    private int playerNumber;
+    private int wins;
+    private int opponentWins;
+
+    Random random = new Random();// declare random variable to generate random strength and secret
+
+
+    public Player(){ // Constructor to initialize player statistics
+
+        playerCount++;
+        this.playerNumber = playerCount; //make the players number equal the number of players
+        this.strength = random.nextInt(9) + 1;  // Random strength between 1 and 9
+        this.secret = random.nextInt(9) + 1;   // Random secret between 1 and 9
+        this.wins = 0; //set wins to 0
+        this.opponentWins = 0; // set opponent wins to 0
+    }
+
+
+    // Method to play a game against another player
+    public void play(Player opponent) {
+        // player wins if opponent is null, or if player A secret number is equal to player B strength
+        // but player B secret number is not equal to player A's strength, player A wins
+        if (opponent == null || (secret == opponent.strength && opponent.secret != strength) ) {
+            wins++; // wins increases
+        } else {
+            //make the formula of wining probability a double equal to winProbability
+            double winProbability = (double) strength / (strength + opponent.strength);
+
+            if (Math.random() < winProbability){
+                this.wins++;
+            } else {
+                opponent.wins++;
+            }
+        }
+    }
+
+    //This getWins method returns the number of wins this player has
+    public int getWins(){
+        return this.wins;
+    }
+
+    //The getOpponentWins method returns the sum of wins of all opponents faced by this player
+    public int getOpponentWins(){
+        return this.opponentWins;
+    }
+
+    //This toString method prints a readout of this player’s statistics and number of wins
+    public String toString(){
+        return "Player " + playerNumber + " ( " +strength + " Strength, 4" +  secret  +  " Secret ) with " + wins;
+    }
+
+}
+
