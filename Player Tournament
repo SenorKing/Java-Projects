@@ -1,0 +1,73 @@
+//Andre King
+// Player Tournament Simulation
+import java.util.*;
+
+public class Tournament {
+    public static void main(String[] args){
+
+        Scanner scanner = new Scanner(System.in);//scanner clas to take input
+
+        System.out.println("Enter the number of Players: ");// Ask user for the number of players
+        int numPlayers = scanner.nextInt();// Next input is the number of players
+
+        System.out.println("Enter the number of rounds:" );// Ask user for the number of rounds
+        int numRounds = scanner.nextInt();// Next input is the number of rounds
+
+        // Create the specified number of players
+        List<Player> players = new ArrayList<>();
+        for (int i = 0; i < numPlayers; i++) {
+            players.add(new Player());
+        }
+
+        for (int round = 0; round < numRounds; round++) {
+            playRound(players);
+        }
+
+        // Determine and print the winner
+        Player winner = determineWinner(players);
+        System.out.println("The winner is: " + winner);
+
+
+
+    }
+
+    private static void playRound(List<Player> players) {// Method to conduct a single round of the tournament
+        // Sort players by the number of wins in descending order
+        players.sort((a, b) -> b.getWins() - a.getWins());
+
+        // Create a list to hold players for the current round
+        List<Player> currentRound = new ArrayList<>(players);
+
+        // Pair up players with the same number of wins using a for loop
+        for (int i = 0; i < currentRound.size() - 1; i += 2) {
+            Player p1 = currentRound.get(i);
+            Player p2 = currentRound.get(i + 1);
+            p1.play(p2);
+        }
+
+        // if there is an odd number of players
+        if (currentRound.size() % 2 == 1) {
+            // if the size current round is odd the last player has no opponent
+            Player lastPlayer = currentRound.get(currentRound.size() - 1);
+            lastPlayer.play(null);
+        }
+    }
+
+
+    private static Player determineWinner(List<Player> players) {
+        // Sort players by the number of wins, then by opponent wins if tied
+        players.sort((a, b) -> {
+            int winComparison = b.getWins() - a.getWins();//win comparison is the difference in wins of a and b
+            // if comparison is 0 then return the difference of the opponent wins
+            if (winComparison == 0) {
+                return b.getOpponentWins() - a.getOpponentWins();
+            }
+            return winComparison;
+        });
+        return players.get(0);
+        // Return the player with the highest wins (player at index 0)
+    }
+
+}
+
+
