@@ -1,0 +1,119 @@
+This project is a Java-based word puzzle game (Spelling Beehive) implemented using Swing GUI. 
+The program reads a set of puzzle letters and valid solution words from an input file. The player is prompted to enter guesses, 
+and each guess is validated based on specific rules: it must be at least 5 letters long, contain only alphabetic characters, 
+and use only letters from the given puzzle set. If the guess is valid and exists in the solution list, it is accepted, displayed in the GUI, 
+and removed from the remaining solutions while the player’s score is updated accordingly. The application uses a graphical interface with a
+text area to display found words and a label to track score, providing an interactive and user-friendly experience for practicing vocabulary 
+and pattern recognition.
+
+
+//imports libraries
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.ArrayList;
+import java.util.Scanner;
+import javax.swing.*;
+
+// Main class 
+public class Project_1 extends JFrame {
+
+    // Constant for minimum word length
+    private static final int MIN_WORD_LENGTH = 5;
+
+    // Instance variables
+    private String puzzleLetters;
+    private ArrayList<String> solutions;
+    private JTextArea foundWordsArea;
+    private JLabel scoreLabel;
+
+    // Constructor
+    public Project_1(String fileName) throws FileNotFoundException {
+        super("Spelling Beehive"); // Set the title of the JFrame
+        this.solutions = new ArrayList<>(); // Initialize the list of solutions
+        readInput(fileName); // Read input from file
+        createGUI(); // Create the graphical user interface
+        scoreLabel.setText("Score: 0"); // Set initial score label
+    }
+
+    // Method to read input from file
+    private void readInput(String fileName) throws FileNotFoundException {
+        Scanner scanner = new Scanner(new File(fileName)); // Create Scanner to read from file
+        puzzleLetters = scanner.nextLine().toUpperCase(); // Read puzzle letters from the first line
+        while (scanner.hasNextLine()) {
+            solutions.add(scanner.nextLine().toUpperCase()); // Read solutions from subsequent lines
+        }
+        scanner.close(); // Close the scanner
+    }
+
+    // Method to create the graphical user interface
+    private void createGUI() {
+        JPanel panel = new JPanel(); // Create a new JPanel
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS)); // Set layout to vertical BoxLayout
+
+        JLabel letterLabel = new JLabel("Puzzle Letters: " + puzzleLetters); // Create label for puzzle letters
+        foundWordsArea = new JTextArea(10, 20); // Create JTextArea to display found words
+        foundWordsArea.setEditable(false); // Make the JTextArea non-editable
+        scoreLabel = new JLabel(); // Create label to display score
+
+        panel.add(letterLabel); // Add puzzle letters label to the panel
+        panel.add(new JScrollPane(foundWordsArea)); // Add scrollable JTextArea to the panel
+
+        add(panel); // Add panel to the JFrame
+        setSize(400, 200); // Set JFrame size
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Set default close operation
+        setVisible(true); // Set JFrame visibility
+    }
+
+    // Method to start the game
+    public void playGame() {
+        while (true) { // Loop until the game end
+            String guess = JOptionPane.showInputDialog(this, "Enter a word (at least 5 letters):").toUpperCase(); // Prompt user for input
+            if (guess == null) { // If cancel is pressed
+                break; // Exit the loop
+            }
+            if (isValidWord(guess)) { // If the input word is valid
+                if (solutions.contains(guess)) { // If the input word is found in solutions
+                    foundWordsArea.append(guess + "\n"); // Add the word to the found words area
+                    solutions.remove(guess); // Remove the word from solutions
+                    scoreLabel.setText("Score: " + foundWordsArea.getLineCount()); // Update the score label
+                } else {
+                    JOptionPane.showMessageDialog(this, "Invalid guess!"); // Display error message for invalid guess
+                }
+            }
+        }
+    }
+
+    // Method to validate input word
+    private boolean isValidWord(String guess) {
+        if (guess.length() < MIN_WORD_LENGTH || !guess.matches("[A-Z]+")) { // If word length is less than 5 or contains non-alphabetic characters
+            JOptionPane.showMessageDialog(this, "Invalid word! It must be at least 5 letters long and contain only letters."); // Display error message
+            return false; // Return false indicating invalid word
+        }
+        for (char letter : guess.toCharArray()) { // Iterate through each character in the word
+            if (!puzzleLetters.contains(String.valueOf(letter))) { // If puzzle letters do not contain the character
+                JOptionPane.showMessageDialog(this, "Invalid word! It contains letters not in the puzzle."); // Display error message
+                return false; // Return false indicating invalid word
+            }
+        }
+        return true; // Return true indicating valid word
+    }
+
+    // Main method
+    public static void main(String[] args) {
+        if (args.length != 1) { // If input file is not provided
+            System.out.println("Usage: java Project1 <input_file>"); // Print usage message
+            System.exit(1); // Exit program with error status
+        }
+        try {
+            new Project_1(args[0]).playGame(); // Create an instance of Project_1 and start the game
+        } catch (FileNotFoundException e) { // Catch file not found exception
+            System.out.println("Error: Input file not found!"); // Print error message
+            e.printStackTrace(); // Print stack trace
+        }
+    }
+}
+
+
+
+
+
